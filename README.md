@@ -58,6 +58,8 @@ scripts/                   dataset preparation, training, evaluation, test video
 models/                    trained YOLO models (ONNX)
 results/                   training curves and counting accuracy (evaluation)
 docs/database_schema.sql   database design
+database/attendance_demo.db ready-made demo database (SQLite)
+notebooks/                 Week 1 dataset exploration (EDA) notebook
 tests/                     automated tests
 ```
 
@@ -68,6 +70,19 @@ tests/                     automated tests
 | SCUT-HEAD other scenes (79) | 18.8 | 3.2 people | 21.5 % |
 Detector on the validation set: precision 0.909, recall 0.841, mAP50 0.906. The head model is made for classroom
 cameras; on the Mall overhead shopping-centre camera it misses most people (details in results/evaluation).
+
+## Database
+- Engine: SQLite, one file. The design is in `docs/database_schema.sql`.
+- `database/attendance_demo.db` is a ready-made copy with demo data only (48 demo users, 3 courses, 38 sessions,
+  948 check-ins, occupancy counts). Passwords are stored as hashes; all demo logins use `password123` (table above).
+- Use it instead of running the seed script: copy it to `instance\attendance.db`, or start the app with
+  `set ATTENDANCE_DB=database\attendance_demo.db` then `python run.py`. Dates are those of the day it was made;
+  `python scripts/seed_demo.py --reset` makes fresh data up to today.
+- Open it with any SQLite viewer (e.g. DB Browser for SQLite) to inspect the tables.
+
+## Week 1 notebook
+`notebooks/Week1_Dataset_EDA.ipynb`: dataset download, exploratory data analysis and preprocessing of the Mall and
+SCUT-HEAD datasets.
 
 ## Tests
 `test.bat` (or `python -m unittest discover tests -v`).
