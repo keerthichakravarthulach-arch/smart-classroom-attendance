@@ -73,8 +73,8 @@ cameras; on the Mall overhead shopping-centre camera it misses most people (deta
 
 ## Database
 - Engine: SQLite, one file. The design is in `docs/database_schema.sql`.
-- `database/attendance_demo.db` is a ready-made copy with demo data only (48 demo users, 3 courses, 38 sessions,
-  948 check-ins, occupancy counts). Passwords are stored as hashes; all demo logins use `password123` (table above).
+- `database/attendance_demo.db` is a ready-made copy with demo data only (48 demo users, 3 courses, 36 sessions,
+  947 check-ins, occupancy counts). Passwords are stored as hashes; all demo logins use `password123` (table above).
 - Use it instead of running the seed script: copy it to `instance\attendance.db`, or start the app with
   `set ATTENDANCE_DB=database\attendance_demo.db` then `python run.py`. Dates are those of the day it was made;
   `python scripts/seed_demo.py --reset` makes fresh data up to today.
