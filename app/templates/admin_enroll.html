@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% block body %}
+<h1>Enrol students: {{ course.code }} {{ course.title }}</h1>
+<form method="post" class="card"><p><button class="btn">Save enrolment</button>
+<a href="#" onclick="document.querySelectorAll('input[name=students]').forEach(c=>c.checked=true);return false">Select all</a></p>
+<table><tr><th></th><th>Name</th><th>Student no.</th></tr>
+{% for s in students %}<tr><td><input type="checkbox" name="students" value="{{ s.id }}" {% if s.enrolled %}checked{% endif %}></td><td>{{ s.full_name }}</td><td>{{ s.student_no or '' }}</td></tr>{% endfor %}
+</table></form>
+{% endblock %}

@@ -1,0 +1,74 @@
+{% extends "base.html" %}{% block title %}{{ s.code }} attendance{% endblock %}{% block body %}
+<h1>{{ s.code }} · {{ s.title }} <span class="muted" style="font-size:16px">{{ s.started_at[:16] }} · {{ s.room or 'no room' }}</span></h1>
+<div class="grid g2">
+<div class="card qrbox" id="qrcard">
+<div id="openbox"><h2>Scan to check in</h2>
+<img id="qr" src="{{ url_for('main.session_qr', sid=s.id) }}" alt="QR code">
+<p class="muted" style="font-size:13px">Code changes in <b id="rot">-</b> s · Check-in closes in <b class="timer" id="remain">-</b></p>
+<p style="font-size:12px;word-break:break-all" class="muted" id="link"></p>
+<div class="row" style="justify-content:center">
+<form method="post" action="{{ url_for('main.session_extend', sid=s.id) }}"><input type="hidden" name="minutes" value="5"><button class="btn grey sm">+5 minutes</button></form>
+<form method="post" action="{{ url_for('main.session_close', sid=s.id) }}"><button class="btn red sm">Close check-in</button></form></div></div>
+<div id="closedbox" style="display:none"><h2>Check-in closed</h2><p class="muted">Students can no longer check in.</p>
+<form method="post" action="{{ url_for('main.session_extend', sid=s.id) }}"><input type="hidden" name="minutes" value="5"><button class="btn grey sm">Re-open for 5 minutes</button></form></div>
+</div>
+<div class="card">
+<div class="grid g3" style="gap:10px">
+<div><div class="big" id="present">-</div><span class="muted">checked in</span></div>
+<div><div class="big" id="camera" style="color:var(--orange)">-</div><span class="muted">camera count</span></div>
+<div><div class="big" id="rate">-</div><span class="muted">attendance</span></div></div>
+<p id="mismatch" class="warn" style="display:none"></p>
+<p class="muted" id="enrolled"></p>
+<p>
+<a class="btn grey sm" href="{{ url_for('reports.session_csv', sid=s.id) }}">Attendance CSV</a> <a class="btn grey sm" href="{{ url_for('reports.occupancy_csv', sid=s.id) }}">Occupancy CSV</a>
+<a class="btn grey sm" href="{{ url_for('main.course_page', cid=s.course_id) }}">Back to course</a></p>
+</div></div>
+
+<div class="grid g2">
+<div class="card"><h2>Occupancy counting (camera / video)</h2>
+<p id="jobstatus" class="muted">{% if job %}Last job: {{ job.status }}{% else %}Not started.{% endif %}</p>
+<form method="post" action="{{ url_for('main.session_count', sid=s.id) }}" enctype="multipart/form-data">
+<label><input type="radio" name="source_type" value="sample" checked> Sample / test video</label>
+<select name="sample" style="width:100%">{% for full, rel in videos %}<option value="{{ full }}">{{ rel }}</option>{% endfor %}</select>
+<label><input type="radio" name="source_type" value="upload"> Upload a recorded classroom video</label><input type="file" name="video" accept="video/*">
+<label><input type="radio" name="source_type" value="camera"> Live camera (0 = webcam, or RTSP/HTTP URL)</label><input name="camera" value="{{ room.camera_source if room and room.camera_source else '0' }}">
+<label>Counting model</label><select name="model" style="width:100%">{% for full, name in models %}<option value="{{ full }}" {% if name.startswith('head') %}selected{% endif %}>{{ name }}{% if name.startswith('head') %} (YOLOv8n head detector, trained on SCUT-HEAD){% elif 'coco' in name %} (YOLOv8n person detector, COCO){% endif %}</option>{% endfor %}</select>
+<div class="row"><div><label>Reading every (s)</label><input name="every" value="2" style="width:70px"></div><button class="btn orange">Start counting</button></div></form>
+<form method="post" action="{{ url_for('main.session_count_stop', sid=s.id) }}" style="margin-top:8px"><button class="btn grey sm">Stop counting</button></form>
+</div>
+<div class="card"><h2>Live preview</h2><img id="preview" class="preview" alt="" style="display:none"><p id="nopreview" class="muted">The annotated video frame appears here while counting runs.</p></div>
+</div>
+<div class="card"><h2>Occupancy over time</h2><img id="occchart" class="chart" src="{{ url_for('main.session_occupancy_chart', sid=s.id) }}" alt="occupancy"></div>
+
+<div class="card" id="roster"><h2>Class list</h2><table id="rostertable"><tr><th>Student no.</th><th>Name</th><th>Status</th><th>Time</th><th></th></tr></table></div>
+
+<script>
+const sid = {{ s.id }};
+const markUrl = "{{ url_for('main.session_mark', sid=s.id) }}";
+let lastToken = null, n = 0;
+function fmt(sec){const m=Math.floor(sec/60), s=sec%60; return m+":"+String(s).padStart(2,"0");}
+async function refresh(){
+  const r = await fetch("{{ url_for('main.session_status', sid=s.id) }}"); if(!r.ok) return;
+  const d = await r.json(); const s = d.summary;
+  document.getElementById("present").textContent = s.present;
+  document.getElementById("camera").textContent = s.camera_now ?? "-";
+  document.getElementById("rate").textContent = s.rate + "%";
+  document.getElementById("enrolled").textContent = s.enrolled + " enrolled · " + s.absent + " absent" + (s.camera_avg!=null ? " · camera average " + s.camera_avg + ", peak " + s.camera_peak : "");
+  const mm = document.getElementById("mismatch"); if (s.mismatch){mm.textContent = "⚠ " + s.mismatch; mm.style.display="block";} else mm.style.display="none";
+  document.getElementById("openbox").style.display = s.open ? "" : "none";
+  document.getElementById("closedbox").style.display = s.open ? "none" : "";
+  document.getElementById("remain").textContent = fmt(d.remaining);
+  document.getElementById("rot").textContent = d.rotate_in;
+  document.getElementById("link").textContent = d.checkin_url;
+  if (d.token !== lastToken){ lastToken = d.token; document.getElementById("qr").src = "{{ url_for('main.session_qr', sid=s.id) }}?t=" + Date.now(); }
+  if (d.job){ document.getElementById("jobstatus").textContent = "Counting: " + d.job.status + " · " + d.job.readings + " readings" + (d.job.error ? " · " + d.job.error : ""); }
+  if (d.has_preview){ const p=document.getElementById("preview"); p.src="{{ url_for('main.session_preview', sid=s.id) }}?t="+Date.now(); p.style.display="block"; document.getElementById("nopreview").style.display="none"; }
+  if (++n % 5 === 0 && d.job && d.job.status === "running") document.getElementById("occchart").src = "{{ url_for('main.session_occupancy_chart', sid=s.id) }}?t=" + Date.now();
+  const t = document.getElementById("rostertable");
+  t.innerHTML = "<tr><th>Student no.</th><th>Name</th><th>Status</th><th>Time</th><th></th></tr>" + d.roster.map(x =>
+    `<tr><td>${x.no||""}</td><td>${x.name}</td><td>${x.time ? '<span class="badge ok">Present</span>'+(x.method==='manual'?' <span class="muted">(manual)</span>':'') : '<span class="badge grey">Absent</span>'}</td><td>${x.time}</td>
+     <td class="right"><form method="post" action="${markUrl}" class="inline"><input type="hidden" name="student_id" value="${x.id}"><input type="hidden" name="present" value="${x.time?0:1}"><button class="btn sm ${x.time?'grey':''}">${x.time?'Mark absent':'Mark present'}</button></form></td></tr>`).join("");
+}
+refresh(); setInterval(refresh, 2000);
+</script>
+{% endblock %}

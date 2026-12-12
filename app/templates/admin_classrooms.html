@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% block body %}
+<h1>Classrooms</h1>
+<div class="card"><h2>Add or update classroom</h2><form method="post"><div class="row">
+<div><label>Name</label><input name="name" required></div><div><label>Capacity</label><input name="capacity" type="number" value="40"></div>
+<div><label>Camera source (optional: 0 for webcam, or RTSP/HTTP URL)</label><input name="camera_source" size="40"></div>
+<div><button class="btn">Save</button></div></div></form></div>
+<div class="card"><table><tr><th>Name</th><th>Capacity</th><th>Camera source</th></tr>
+{% for r in rooms %}<tr><td>{{ r.name }}</td><td>{{ r.capacity }}</td><td>{{ r.camera_source or '-' }}</td></tr>{% endfor %}</table></div>
+{% endblock %}

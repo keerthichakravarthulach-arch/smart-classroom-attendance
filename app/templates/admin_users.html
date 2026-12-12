@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% block body %}
+<h1>Users</h1>
+<div class="card"><h2>Add user</h2><form method="post"><div class="row">
+<div><label>Role</label><select name="role"><option value="student">Student</option><option value="teacher">Teacher</option><option value="admin">Admin</option></select></div>
+<div><label>Full name</label><input name="full_name" required></div><div><label>Username</label><input name="username" required></div>
+<div><label>Password</label><input name="password" type="password" required></div><div><label>Student no.</label><input name="student_no"></div>
+<div><label>Email</label><input name="email" type="email"></div><div><button class="btn">Add</button></div></div></form></div>
+<div class="card"><p>Show: <a href="?">All</a> · <a href="?role=student">Students</a> · <a href="?role=teacher">Teachers</a> · <a href="?role=admin">Admins</a></p>
+<table><tr><th>Name</th><th>Username</th><th>Role</th><th>Student no.</th><th>Email</th><th></th></tr>
+{% for u in users %}<tr><td>{{ u.full_name }}</td><td>{{ u.username }}</td><td>{{ u.role }}</td><td>{{ u.student_no or '' }}</td><td>{{ u.email or '' }}</td>
+<td class="right"><form class="inline" method="post" action="{{ url_for('main.admin_delete_user', uid=u.id) }}" onsubmit="return confirm('Delete {{ u.full_name }}?')"><button class="btn red sm">Delete</button></form></td></tr>{% endfor %}</table></div>
+{% endblock %}

@@ -1,0 +1,14 @@
+{% extends "base.html" %}{% block body %}
+<h1>Overview</h1>
+<div class="grid g4">
+<div class="card"><div class="stat">{{ stats.students }}<small>Students</small></div></div>
+<div class="card"><div class="stat">{{ stats.teachers }}<small>Teachers</small></div></div>
+<div class="card"><div class="stat">{{ stats.courses }}<small>Courses</small></div></div>
+<div class="card"><div class="stat">{{ stats.sessions }}<small>Attendance sessions</small></div></div>
+</div>
+<div class="card"><h2>Courses</h2><table><tr><th>Code</th><th>Title</th><th>Teacher</th><th>Room</th><th>Students</th><th>Attendance</th><th></th></tr>
+{% for c in courses %}<tr><td><b>{{ c.code }}</b></td><td>{{ c.title }}</td><td>{{ c.teacher or '-' }}</td><td>{{ c.room or '-' }}</td><td>{{ c.students }}</td>
+<td>{% if rates[c.id] is not none %}{{ rates[c.id] }}%{% else %}<span class="muted">no sessions</span>{% endif %}</td>
+<td class="right">{% if has_page('main.course_page') %}<a href="{{ url_for('main.course_page', cid=c.id) }}">Open</a>{% endif %}</td></tr>{% endfor %}</table></div>
+<div class="card"><h2>Attendance rate across all courses</h2><img class="chart" src="{{ url_for('main.analytics_trend', period='week') }}" alt="trend"></div>
+{% endblock %}

@@ -1,0 +1,4 @@
+# only needed to train the YOLO model again (scripts/train_yolo.py)
+ultralytics>=8.3
+onnx>=1.16
+onnxslim

@@ -1,0 +1,91 @@
+{
+  "head model, whole image": {
+    "seconds_per_image": 0.117,
+    "SCUT Part A (classroom)": {
+      "images": 71,
+      "mean_true": 38.3,
+      "MAE": 4.01,
+      "RMSE": 6.05,
+      "MAPE_%": 9.2,
+      "bias": -3.68,
+      "precision": 0.917,
+      "recall": 0.829
+    },
+    "SCUT Part B (internet)": {
+      "images": 79,
+      "mean_true": 18.8,
+      "MAE": 1.38,
+      "RMSE": 2.29,
+      "MAPE_%": 8.4,
+      "bias": -0.52,
+      "precision": 0.919,
+      "recall": 0.894
+    },
+    "Mall (shopping centre)": {
+      "images": 60,
+      "mean_true": 32.4,
+      "MAE": 29.3,
+      "RMSE": 29.84,
+      "MAPE_%": 90.1,
+      "bias": -29.3
+    }
+  },
+  "head model, 2x2 tiles": {
+    "seconds_per_image": 0.556,
+    "SCUT Part A (classroom)": {
+      "images": 71,
+      "mean_true": 38.3,
+      "MAE": 2.59,
+      "RMSE": 4.09,
+      "MAPE_%": 9.3,
+      "bias": 0.85,
+      "precision": 0.881,
+      "recall": 0.9
+    },
+    "SCUT Part B (internet)": {
+      "images": 79,
+      "mean_true": 18.8,
+      "MAE": 3.18,
+      "RMSE": 4.14,
+      "MAPE_%": 21.5,
+      "bias": 3.0,
+      "precision": 0.806,
+      "recall": 0.935
+    },
+    "Mall (shopping centre)": {
+      "images": 60,
+      "mean_true": 32.4,
+      "MAE": 26.53,
+      "RMSE": 27.11,
+      "MAPE_%": 81.5,
+      "bias": -26.53
+    }
+  },
+  "COCO person model (baseline)": {
+    "seconds_per_image": 0.601,
+    "SCUT Part A (classroom)": {
+      "images": 71,
+      "mean_true": 38.3,
+      "MAE": 31.87,
+      "RMSE": 43.45,
+      "MAPE_%": 72.2,
+      "bias": -31.85
+    },
+    "SCUT Part B (internet)": {
+      "images": 79,
+      "mean_true": 18.8,
+      "MAE": 6.48,
+      "RMSE": 10.0,
+      "MAPE_%": 38.5,
+      "bias": -0.58
+    },
+    "Mall (shopping centre)": {
+      "images": 60,
+      "mean_true": 32.4,
+      "MAE": 10.95,
+      "RMSE": 11.36,
+      "MAPE_%": 34.0,
+      "bias": -10.95
+    }
+  }
+}

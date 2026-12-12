@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% block body %}
+<h1>Settings</h1>
+<form method="post" class="card" style="max-width:560px">
+<label>Low-attendance warning below (%)</label><input name="low_attendance_threshold" value="{{ values.low_attendance_threshold }}">
+<label>Default check-in window (minutes)</label><input name="checkin_minutes" value="{{ values.checkin_minutes }}">
+<label>QR code changes every (seconds)</label><input name="qr_rotate_seconds" value="{{ values.qr_rotate_seconds }}">
+<label>Allowed difference between check-ins and camera count</label><input name="mismatch_tolerance" value="{{ values.mismatch_tolerance }}">
+<p><button class="btn">Save</button></p></form>
+{% endblock %}

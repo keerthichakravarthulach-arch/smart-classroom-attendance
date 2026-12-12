@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% block body %}
+<h1>My courses</h1>
+{% if open_sessions %}<div class="card"><h2>Open check-in sessions</h2>{% for s in open_sessions %}
+<p><span class="badge open">OPEN</span> {{ s.code }} started {{ s.started_at[11:16] }} · <a href="{{ url_for('main.session_page', sid=s.id) }}">Show QR code</a></p>{% endfor %}</div>{% endif %}
+<div class="grid g3">{% for c in courses %}<div class="card">
+<h2>{{ c.code }}</h2><p>{{ c.title }}<br><span class="muted">{{ c.room or 'No room' }} · {{ c.students }} students · {{ c.sessions }} sessions</span></p>
+<p>Average attendance: <b>{% if rates[c.id] is not none %}{{ rates[c.id] }}%{% else %}-{% endif %}</b>
+{% if low[c.id] %}<br><span class="badge low">{{ low[c.id] }} students below threshold</span>{% endif %}</p>
+<form method="post" action="{{ url_for('main.start_session', cid=c.id) }}" class="row"><button class="btn">Start attendance</button></form>
+<p><a href="{{ url_for('main.course_page', cid=c.id) }}">Course details and reports</a></p></div>
+{% else %}<p class="muted">No courses assigned to you yet.</p>{% endfor %}</div>
+{% endblock %}

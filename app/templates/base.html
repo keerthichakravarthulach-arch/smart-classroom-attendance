@@ -1,0 +1,14 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{% block title %}Smart Attendance{% endblock %}</title><link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"></head>
+<body><header><span class="brand">Smart Attendance</span>
+{% if me %}<nav>
+{% if me.role == 'admin' %}<a href="{{ url_for('main.admin_home') }}">Overview</a><a href="{{ url_for('main.admin_courses') }}">Courses</a><a href="{{ url_for('main.admin_users') }}">Users</a><a href="{{ url_for('main.admin_classrooms') }}">Classrooms</a>
+<a href="{{ url_for('main.analytics') }}">Analytics</a>
+<a href="{{ url_for('main.admin_settings') }}">Settings</a>
+{% elif me.role == 'teacher' %}{% if has_page('main.teacher_home') %}<a href="{{ url_for('main.teacher_home') }}">My courses</a>{% endif %}
+<a href="{{ url_for('main.analytics') }}">Analytics</a>
+{% elif has_page('main.student_home') %}<a href="{{ url_for('main.student_home') }}">My attendance</a>{% endif %}
+</nav><span class="user">{{ me.name }} ({{ me.role }})<a href="{{ url_for('main.logout') }}">Log out</a></span>{% endif %}
+</header><main>
+{% with msgs = get_flashed_messages(with_categories=true) %}{% for c, m in msgs %}<div class="flash {{ c }}">{{ m }}</div>{% endfor %}{% endwith %}
+{% block body %}{% endblock %}</main></body></html>

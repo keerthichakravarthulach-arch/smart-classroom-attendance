@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% block body %}
+<h1>My attendance</h1>
+<div class="grid g3">{% for c in stats %}<div class="card"><h2>{{ c.code }}</h2><p>{{ c.title }}</p>
+<div class="stat" {% if c.low %}style="color:var(--red)"{% endif %}>{{ c.percent|int }}%<small>{{ c.attended }} of {{ c.sessions }} sessions</small></div>
+{% if c.low %}<p><span class="badge low">Below {{ threshold|int }}% – please talk to your teacher</span></p>{% endif %}</div>
+{% else %}<p class="muted">You are not enrolled in any course yet.</p>{% endfor %}</div>
+<div class="card"><h2>Recent sessions</h2><table><tr><th>Date</th><th>Course</th><th>Status</th><th>Checked in</th></tr>
+{% for h in history %}<tr><td>{{ h.started_at[:16] }}</td><td>{{ h.code }}</td><td>{% if h.checked_in_at %}<span class="badge ok">Present</span>{% else %}<span class="badge grey">Absent</span>{% endif %}</td><td>{{ (h.checked_in_at or '')[11:16] }}</td></tr>{% endfor %}</table></div>
+<p class="muted">To check in, scan the QR code your teacher shows in class with your phone camera.</p>
+{% endblock %}

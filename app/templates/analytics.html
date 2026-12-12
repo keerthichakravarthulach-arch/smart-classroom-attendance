@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% block body %}
+<h1>Analytics</h1>
+<div class="card"><h2>Attendance rate
+<span style="font-weight:400;font-size:14px;margin-left:10px">{% for p in ['day','week','month'] %}<a href="?period={{ p }}" {% if p==period %}style="font-weight:700"{% endif %}>{{ p|capitalize }}</a> {% endfor %}</span></h2>
+<img class="chart" src="{{ url_for('main.analytics_trend', period=period) }}" alt="trend"></div>
+<div class="card"><h2>Courses</h2><table><tr><th>Course</th><th>Sessions</th><th>Average attendance</th><th>Students below threshold</th><th></th></tr>
+{% for r in rows %}<tr><td><b>{{ r.course.code }}</b> {{ r.course.title }}</td><td>{{ r.sessions }}</td><td>{{ r.rate if r.rate is not none else '-' }}{% if r.rate is not none %}%{% endif %}</td>
+<td>{% if r.low %}{% for s in r.low %}<span class="badge low">{{ s.full_name }} {{ s.percent|int }}%</span> {% endfor %}{% else %}<span class="badge ok">none</span>{% endif %}</td>
+<td class="right"><a href="{{ url_for('main.course_page', cid=r.course.id) }}">Details</a></td></tr>{% endfor %}</table></div>
+{% endblock %}

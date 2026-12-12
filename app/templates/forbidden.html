@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% block title %}Wrong account{% endblock %}{% block body %}
+<div class="card login"><h1>Wrong account for this page</h1>
+<p>{{ reason }}</p>
+{% if user %}<p class="muted">This browser is logged in as <b>{{ user.name }}</b> ({{ user.role }}).
+All tabs in the same browser share one login, so logging in as someone else in another tab changes it here too.</p>{% endif %}
+<p><a class="btn" style="width:100%;text-align:center;box-sizing:border-box" href="{{ url_for('main.logout', next=back) }}">Log in as a different user</a></p>
+<p><a class="btn grey" style="width:100%;text-align:center;box-sizing:border-box" href="{{ url_for('main.index') }}">Go to my own home page</a></p>
+</div>
+{% endblock %}

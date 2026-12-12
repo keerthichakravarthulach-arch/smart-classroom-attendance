@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% block body %}
+<h1>Courses</h1>
+<div class="card"><h2>Add course</h2><form method="post"><div class="row">
+<div><label>Code</label><input name="code" required size="10"></div><div><label>Title</label><input name="title" required size="30"></div>
+<div><label>Teacher</label><select name="teacher_id"><option value="">-</option>{% for t in teachers %}<option value="{{ t.id }}">{{ t.full_name }}</option>{% endfor %}</select></div>
+<div><label>Classroom</label><select name="classroom_id"><option value="">-</option>{% for r in rooms %}<option value="{{ r.id }}">{{ r.name }}</option>{% endfor %}</select></div>
+<div><button class="btn">Add</button></div></div></form></div>
+<div class="card"><table><tr><th>Code</th><th>Title</th><th>Teacher</th><th>Room</th><th>Students</th><th></th></tr>
+{% for c in courses %}<tr><td><b>{{ c.code }}</b></td><td>{{ c.title }}</td><td>{{ c.teacher or '-' }}</td><td>{{ c.room or '-' }}</td><td>{{ c.students }}</td>
+<td class="right"><a href="{{ url_for('main.admin_enroll', cid=c.id) }}">Enrol students</a>{% if has_page('main.course_page') %} · <a href="{{ url_for('main.course_page', cid=c.id) }}">Open</a>{% endif %}</td></tr>{% endfor %}</table></div>
+{% endblock %}

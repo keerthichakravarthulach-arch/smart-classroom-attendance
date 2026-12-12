@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% block title %}Check in{% endblock %}{% block body %}
+<div class="card checkin"><h2>{{ s.code }} · {{ s.title }}</h2><p class="muted">{{ s.started_at[:16] }} · {{ s.room or '' }}</p>
+{% if done %}<div class="big">✓</div><h2>You are checked in</h2><p>Recorded at {{ time }}.</p>
+{% elif error %}<div class="big" style="color:var(--red)">✗</div><p>{{ error }}</p>
+{% else %}<p>Logged in as <b>{{ me.name }}</b></p><form method="post"><button class="btn" style="width:100%;padding:14px;font-size:17px">Check in now</button></form>{% endif %}
+<p><a href="{{ url_for('main.student_home') }}">My attendance</a></p></div>
+{% endblock %}
